@@ -22,7 +22,7 @@
         <h2 class="auth-section-title">Sign up with Email</h2>
         <div class="auth-section-body">
           <%= form_with(model: @user, local: true, class: "standard-form") do |f| %>
-            <%= render 'shared/error_messages', object: f.object if lookup_context.exists?('shared/_error_messages') %>
+            <%= render 'shared/error_messages', object: f.object %>
 
             <div class="form-group">
               <%= f.label :name %>

@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 
 source 'https://rubygems.org'
-ruby '3.4.12'
+ruby '3.4.13'
 
 gem 'rails', '~> 8.1.4'
 
@@ -9,7 +9,7 @@ gem 'rails', '~> 8.1.4'
 gem 'csv', '~> 3.3'
 
 # Use the Puma web server [https://github.com/puma/puma]
-gem 'puma', '>= 5.0'
+gem 'puma', '>= 8.1.4'
 
 # Hotwire stack
 gem 'importmap-rails'
@@ -23,8 +23,8 @@ gem 'propshaft'
 # Active Storage image variant processing
 gem 'image_processing', '~> 2.2'
 
-# Constrain dependencies to avoid compilation issues with native extensions
-gem 'psych', '5.0.1'
+# Building Psych requires libyaml headers (libyaml-dev in the production image).
+gem 'psych', '~> 5.5'
 gem 'rdoc', '>= 6.5.1.1'
 
 gem 'sqlite3', '~> 2.10'
@@ -57,7 +57,7 @@ gem 'bcrypt', '~> 3.1'
 
 gem 'kaminari', '~> 1.2'
 
-gem 'omniauth', '~> 2.3'
+gem 'omniauth', '~> 2.4'
 gem 'omniauth-atproto', '~> 0.1.4'
 gem 'omniauth-oauth2', '~> 1.10'
 gem 'omniauth-rails_csrf_protection', '~> 2.0'
@@ -65,7 +65,7 @@ gem 'rubyzip', '~> 3.4'
 
 gem 'administrate', '~> 1.0'
 
-gem 'webmock', '~> 3.34', group: :test
+gem 'webmock', '~> 4.0', group: :test
 
 gem 'dockerfile-rails', '>= 1.7', group: :development
 

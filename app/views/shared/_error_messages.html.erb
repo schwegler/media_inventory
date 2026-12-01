@@ -1,12 +1,11 @@
-<% if object.errors.any? %>
-  <div id="error_explanation" role="alert" aria-live="assertive" tabindex="-1">
-    <div class="alert alert-danger">
-      The form contains <%= pluralize(object.errors.count, "error") %>.
-    </div>
-    <ul style="color: var(--destructive); margin-bottom: 20px;">
-    <% object.errors.full_messages.each do |msg| %>
-      <li><%= msg %></li>
-    <% end %>
+<% messages = object.errors.full_messages + Array(local_assigns[:additional_errors]&.full_messages) %>
+<% if messages.any? %>
+  <div id="<%= dom_id(object, :errors) %>" class="form-errors" data-controller="form-errors" role="alert" tabindex="-1">
+    <h2><%= pluralize(messages.size, "error") %> to fix</h2>
+    <ul>
+      <% messages.each do |message| %>
+        <li><%= message %></li>
+      <% end %>
     </ul>
   </div>
 <% end %>

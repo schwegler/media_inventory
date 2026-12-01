@@ -1,11 +1,13 @@
 <% content_for(:media_workspace, "true") %>
-<section class="catalog-page collection-page">
+<% content_for(:title, @personal_library ? 'My game library' : 'Video Games') %>
+<section class="catalog-page <%= 'collection-page' if @personal_library %>" aria-labelledby="catalog-title">
 <div class="catalog-heading">
-  <div><h1><%= @personal_library ? 'My game library' : 'Video Games' %></h1><% if @personal_library %><p class="library-description">Your games, your next adventure.</p><% end %></div>
+  <div><h1 id="catalog-title"><%= @personal_library ? 'My game library' : 'Video Games' %></h1><% if @personal_library %><p class="library-description">Your games, your next adventure.</p><% end %></div>
   <% if logged_in? %>
     <%= link_to 'Log a game', new_video_game_path, class: 'sleek-btn sleek-btn-primary' %>
   <% end %>
 </div>
+<a href="#catalog-results" class="skip-link">Skip to results</a>
 <%= render 'shared/library_switch', klass: VideoGame %>
 <%= render "shared/library_formats", selected: 'VideoGame' if @personal_library %>
 <% if @personal_library %>
@@ -22,10 +24,12 @@
       <%= link_to label, library_link(VideoGame, { play_status: nil, ownership_status: nil, favorite: nil }.merge(filters)), aria: { current: active ? 'page' : nil } %>
     <% end %>
   </nav>
+<% else %>
+  <%= render 'shared/catalog_navigation', klass: VideoGame %>
 <% end %>
 <%= render 'library_filters' %>
 <div class="collection-utilities">
-<div class="collection-results-bar">
+<div class="collection-results-bar" id="catalog-results" tabindex="-1">
   <p role="status"><%= number_with_delimiter(@video_games.total_count) %> <%= 'game'.pluralize(@video_games.total_count) %></p>
   <% if @filters.any? %><%= link_to 'Reset filters', video_games_path(library: @personal_library ? 'mine' : nil) %><% end %>
 </div>

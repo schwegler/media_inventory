@@ -3,10 +3,10 @@
 # This file is copied to spec/ when you run 'rails generate rspec:install'
 require 'simplecov'
 SimpleCov.start 'rails' do
-  add_filter '/spec/'
-  add_filter '/config/'
-  add_filter '/vendor/'
-  add_group 'Admin', 'app/admin'
+  skip '/spec/'
+  skip '/config/'
+  skip '/vendor/'
+  group 'Admin', 'app/admin'
 end
 
 ENV['RAILS_ENV'] ||= 'test'

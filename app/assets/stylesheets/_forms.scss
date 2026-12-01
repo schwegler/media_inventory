@@ -1,5 +1,19 @@
 // Consistent field rhythm across library, tracking, modal, and settings forms.
 @mixin styles {
+  .form-errors {
+    margin-block-end: var(--space-4);
+    padding: var(--space-4);
+    border: 1px solid var(--border);
+    border-inline-start: .25rem solid var(--destructive);
+    border-radius: var(--radius-sm);
+    background: var(--surface);
+    color: var(--text);
+    scroll-margin-block: 6rem;
+  }
+  .form-errors h2 { font-size: 1.125rem; margin: 0; }
+  .form-errors ul { margin: .5rem 0 0; padding-inline-start: 1.5rem; }
+  .form-errors:focus { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
+
   :where(.standard-form, .settings-form, .quick-review-form, .episode-form-section, .game-form) label {
     text-transform: none; letter-spacing: 0; font-size: .8125rem; font-weight: 500;
     color: var(--text-secondary); margin: 0 0 .4rem; line-height: 1.4;

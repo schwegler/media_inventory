@@ -12,7 +12,7 @@
   .header-shell .app-header .combined-search { display: block; flex: 1; min-width: 0; align-self: center; }
   .header-shell .app-header .global-search-form { width: 100%; height: 44px; padding: 0 .75rem; gap: .5rem; align-items: center; }
   .header-shell .app-header .global-search-input { min-width: 0; height: 42px; line-height: normal; padding: 0; border: 0; box-shadow: none; background: transparent; }
-  .header-shell .app-header .global-search-btn { display: inline-flex; align-items: center; justify-content: center; height: 42px; min-height: 42px; min-width: 24px; }
+  .header-shell .app-header .global-search-btn { display: inline-flex; align-items: center; justify-content: center; height: var(--target-size); min-height: var(--target-size); min-width: var(--target-size); }
   .header-shell .app-header .mobile-menu-btn, .header-shell .app-header .combined-search-toggle { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px; min-height: 44px; min-width: 44px; padding: .5rem; margin: 0; }
   .header-shell .app-header .combined-search-toggle { display: none; }
   .header-shell .app-header .header-search-anchor { display: contents; }
@@ -29,7 +29,7 @@
     .header-shell .app-header .brand-companion { display: none; }
     .header-shell .app-header .brand-logo { width: 30px; height: 30px; border-radius: 6px; }
     .header-shell .app-header .brand-text { font-size: 1.6rem; }
-    .header-shell .app-header .global-search-input { font-size: .8125rem; }
+    .header-shell .app-header .global-search-input { font-size: 1rem; }
     .header-shell .app-header .global-search-form { padding-inline: .5rem; }
   }
   @media (min-width: 360px) and (max-width: 720px) { .header-shell .mobile-nav-panel > .global-search-form { display: none; } }
@@ -37,8 +37,20 @@
     .header-shell .app-header .combined-search { display: none; }
     .header-shell .app-header .combined-search-toggle { display: inline-flex; margin-left: auto; }
   }
-  // Category navigation remains on catalog pages; the header has one universal composition.
-  .media-workspace .catalog-navigation { display: flex; }
+  .notification-count {
+    display: inline-block;
+    border-radius: var(--radius-pill);
+    padding: .1em .45em;
+    background: var(--action);
+    color: var(--on-action);
+    font-size: .75rem;
+    font-weight: 700;
+    line-height: 1.4;
+    font-variant-numeric: tabular-nums;
+  }
+  .notification-bell .notification-count { position: absolute; inset: -.25rem -.25rem auto auto; }
+  .mobile-link .notification-count { margin-inline-start: .35rem; }
+
   @media (min-width: 1100px) {
     // A real containing block follows the trigger through header reflow before
     // resize callbacks run. Inline search keeps its existing flex layout.
@@ -48,7 +60,6 @@
     .header-shell .workspace-primary-nav a[aria-current] { color: var(--accent); border: 0; }
     .header-shell .app-header .combined-search { display: none; }
     .header-shell .app-header .combined-search-toggle { display: inline-flex; }
-    .media-workspace .catalog-navigation { display: none; }
   }
 
   .header-shell .app-header.search-open .combined-search { display: block; position: absolute; left: var(--search-left, 12px); right: auto; top: var(--search-top, calc(100% + 8px)); box-sizing: border-box; width: min(460px, var(--search-max-width, calc(100vw - 24px))); padding: .75rem; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; box-shadow: 0 8px 24px rgba(var(--rgb-inverse), .12); z-index: 1050; }
@@ -105,5 +116,30 @@
   .header-shell .mobile-nav-search .global-search-form { box-sizing: border-box; }
   @media (min-width: 360px) { .header-shell .mobile-nav-search { display: none; } }
   @media (min-width: 1100px) { .header-shell .app-header .mobile-nav-panel.active { display: none; } }
+
+  // The same destinations and account actions remain reachable before any JS can run.
+  @media (scripting: none) {
+    .header-shell .app-header :is(button.mobile-menu-btn, .combined-search-toggle, .nav-user-section) { display: none; }
+    .header-shell .app-nav > noscript { margin-inline-start: auto; }
+    .header-shell .menu-fallback-link {
+      display: inline-flex;
+      align-items: center;
+      min-height: var(--target-size);
+      padding-inline: .75rem;
+      color: var(--link);
+    }
+    .header-shell .app-header .mobile-nav-panel:target {
+      display: flex;
+      position: static;
+      width: auto;
+      height: auto;
+      max-height: none;
+      padding: var(--space-4);
+      background: var(--surface);
+      gap: var(--space-3);
+      animation: none;
+    }
+    .header-shell .mobile-nav-search { display: block; }
+  }
 
 }

@@ -42,6 +42,9 @@ module BrowserInputTrace
 
   def self.remove(browser, identifier)
     browser.execute_cdp('Page.removeScriptToEvaluateOnNewDocument', identifier: identifier) if browser && identifier
+  rescue Selenium::WebDriver::Error::InvalidSessionIdError
+    # Quitting the traced browser also removes its evaluation script.
+    nil
   rescue StandardError => e
     warn "Browser input-trace cleanup could not finish: #{e.class}: #{e.message}"
   end

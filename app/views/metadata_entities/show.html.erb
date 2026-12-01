@@ -28,11 +28,11 @@
       </div>
     <% end %>
   </header>
-  <%= form_with url: metadata_entity_path(@entity), method: :get, class: 'catalog-toolbar entity-filters' do |f| %>
+  <%= form_with url: metadata_entity_path(@entity), method: :get, class: 'filter-panel filter-row catalog-toolbar entity-filters' do |f| %>
     <div><%= f.label :role, 'Role' %><%= f.select :role, [['All roles', '']] + @role_options.map { |role| [role, role] }, selected: params[:role] %></div>
     <div><%= f.label :media_type, 'Media type' %><%= f.select :media_type, [['All media', '']] + (MetadataEntitySync::FIELDS.keys + %w[ComicIssue TvEpisode AlbumTrack]).map { |type| [type.underscore.humanize, type] }, selected: params[:media_type] %></div>
     <% if logged_in? %><div><%= f.label :library, 'Library' %><%= f.select :library, [['All Trove', 'all'], ['My library', 'mine']], selected: @library %></div><% else %><%= f.hidden_field :library, value: 'all' %><% end %>
-    <%= f.submit 'Apply filters', class: 'sleek-btn sleek-btn-secondary' %>
+    <%= f.submit 'Apply filters', class: 'sleek-btn sleek-btn-primary' %>
     <%= link_to 'Reset', metadata_entity_path(@entity, library: @library), class: 'entity-filter-reset' %>
   <% end %>
   <% @groups.each do |type, credits| %>

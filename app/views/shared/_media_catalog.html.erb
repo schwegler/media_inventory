@@ -9,39 +9,32 @@
       <%= link_to "New #{singular}", new_polymorphic_path(klass), class: 'sleek-btn sleek-btn-primary' %>
     <% end %>
   </header>
+  <a href="#catalog-results" class="skip-link">Skip to results</a>
   <%= render "shared/library_switch", klass: klass %>
-<%= render "shared/library_formats", selected: klass.name if @personal_library %>
-  <% unless @personal_library %>
-  <nav class="catalog-navigation" aria-label="Media catalogs">
-    <% MediaLayoutHelper::CATALOGS.each do |name, (label, *)| %>
-      <%= link_to label, polymorphic_path(name.constantize), aria: { current: name == klass.name ? 'page' : nil } %>
-    <% end %>
-    <%= link_to "Categories", categories_path, aria: { current: nil } %>
-  </nav>
-  <p class="catalog-scroll-hint">Scroll for more catalogs →</p>
-  <% end %>
   <% if @personal_library %>
+    <%= render "shared/library_formats", selected: klass.name %>
     <%= render "shared/library_workspace", klass: klass %>
   <% else %>
-  <%= form_with url: polymorphic_path(klass), method: :get, class: 'catalog-toolbar' do |f| %>
-    <div class="catalog-search">
-      <%= f.label :q, "Search #{title.downcase}" %>
-      <%= f.search_field :q, value: params[:q], placeholder: 'Search by title…' %>
-    </div>
-    <% if logged_in? %>
-      <div>
-        <%= f.label :status, 'Library status' %>
-        <%= f.select :status, [['All titles', ''], ['In my collection', 'collection'], [MediaLanguage.for(klass.new)[:list].capitalize, 'backlog'], [MediaLanguage.for(klass.new)[:past].capitalize, 'finished']], selected: params[:status] %>
+    <%= render "shared/catalog_navigation", klass: klass %>
+    <%= form_with url: polymorphic_path(klass), method: :get, class: 'filter-panel filter-row catalog-toolbar' do |f| %>
+      <div class="catalog-search">
+        <%= f.label :q, "Search #{title.downcase}" %>
+        <%= f.search_field :q, value: params[:q], placeholder: 'Search by title…' %>
       </div>
+      <% if logged_in? %>
+        <div>
+          <%= f.label :status, 'Library status' %>
+          <%= f.select :status, [['All titles', ''], ['In my collection', 'collection'], [MediaLanguage.for(klass.new)[:list].capitalize, 'backlog'], [MediaLanguage.for(klass.new)[:past].capitalize, 'finished']], selected: params[:status] %>
+        </div>
+      <% end %>
+      <div>
+        <%= f.label :sort, 'Sort by' %>
+        <%= f.select :sort, [['Recent Activity', 'newest'], ['Title A–Z', 'title'], ['Oldest added', 'oldest']], selected: params[:sort] %>
+      </div>
+      <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-primary' %>
     <% end %>
-    <div>
-      <%= f.label :sort, 'Sort by' %>
-      <%= f.select :sort, [['Recent Activity', 'newest'], ['Title A–Z', 'title'], ['Oldest added', 'oldest']], selected: params[:sort] %>
-    </div>
-    <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-secondary' %>
   <% end %>
-  <% end %>
-  <div class="catalog-results-heading">
+  <div class="catalog-results-heading" id="catalog-results" tabindex="-1">
     <p role="status"><%= number_with_delimiter(items.total_count) %> <%= 'title'.pluralize(items.total_count) %><% if params[:q].present? %> matching “<%= params[:q] %>”<% end %></p>
     <% if params.slice(:q, :status, :sort, :layout, :year, :format, *config.fetch(:fields, {}).keys).values.any?(&:present?) %>
       <%= link_to 'Reset filters', polymorphic_path(klass, library: @personal_library ? 'mine' : nil) %>
