@@ -38,7 +38,7 @@ class BlueskyClient
     return false unless @user && @user.bsky_access_token.present?
 
     client = AtProto::Client.new(
-      private_key: OmniAuth::Atproto::KeyManager.current_private_key,
+      private_key: BlueskyOauth.resource_key(@user),
       access_token: @user.bsky_access_token
     )
 
@@ -113,7 +113,7 @@ class BlueskyClient
     return nil unless @user && @user.bsky_access_token.present?
 
     client = AtProto::Client.new(
-      private_key: OmniAuth::Atproto::KeyManager.current_private_key,
+      private_key: BlueskyOauth.resource_key(@user),
       access_token: @user.bsky_access_token
     )
 
@@ -125,7 +125,7 @@ class BlueskyClient
 
   def resolve_handle(handle)
     client = AtProto::Client.new(
-      private_key: OmniAuth::Atproto::KeyManager.current_private_key,
+      private_key: BlueskyOauth.private_key,
       access_token: nil
     )
     response = client.request(:get, 'https://bsky.social/xrpc/com.atproto.identity.resolveHandle',

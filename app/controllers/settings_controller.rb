@@ -84,7 +84,7 @@ class SettingsController < ApplicationController
   end
 
   def disconnect_bluesky
-    @user.update!(bsky_did: nil, bsky_access_token: nil, bsky_refresh_token: nil, bsky_handle: nil,
+    @user.update!(bsky_did: nil, bsky_access_token: nil, bsky_refresh_token: nil, bsky_dpop_key: nil, bsky_handle: nil,
                   bsky_post_activity: false, bsky_post_reviews: false)
     flash[:success] = 'Bluesky account disconnected'
     redirect_to settings_social_path

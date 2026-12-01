@@ -30,13 +30,6 @@ RSpec.describe 'OmniAuth Logins', type: :system do
     # Mock Mastodon Registration
     dummy_app = Struct.new(:client_id, :client_secret, :server).new('dummy_id', 'dummy_secret', 'mastodon.social')
     allow(MastodonAppRegistration).to receive(:register).and_return(dummy_app)
-
-    # Mock Bluesky Registration/Metadata setup
-    allow_any_instance_of(OmniAuthCallbacksController).to receive(:setup_atproto) do |controller|
-      controller.request.env['omniauth.strategy'].request
-      controller.request.env['omniauth.strategy'].options.client_id = 'dummy_client_id'
-      controller.render plain: 'Setup complete', status: 404
-    end
   end
 
   after do

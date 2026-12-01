@@ -72,7 +72,7 @@ module Admin
     end
 
     def credential_fields
-      %w[options access_token client_secret bsky_access_token bsky_refresh_token mastodon_access_token
+      %w[options access_token client_secret bsky_access_token bsky_refresh_token bsky_dpop_key mastodon_access_token
          mastodon_refresh_token password_digest private_key]
     end
 

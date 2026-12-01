@@ -8,3 +8,4 @@
 Rails.application.config.filter_parameters += %i[
   remembered_device passw secret token _key crypt salt certificate otp ssn
 ]
+Rails.application.config.filter_parameters += [/\A(?:code|state|request_uri|client_assertion)\z/]

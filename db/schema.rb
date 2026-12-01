@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_10_31_060000) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_01_180000) do
   create_table "active_storage_attachments", force: :cascade do |t|
     t.string "name", null: false
     t.string "record_type", null: false
@@ -95,6 +95,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_060000) do
     t.text "options"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+  end
+
+  create_table "bluesky_oauth_entries", id: :string, force: :cascade do |t|
+    t.text "value", null: false
+    t.datetime "expires_at", null: false
+    t.index ["expires_at"], name: "index_bluesky_oauth_entries_on_expires_at"
   end
 
   create_table "book_chapter_completions", force: :cascade do |t|
@@ -801,6 +807,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_10_31_060000) do
     t.string "shelf_headline"
     t.string "seasonal_theme", default: "off", null: false
     t.json "shelf_presentation", default: {}, null: false
+    t.text "bsky_dpop_key"
     t.index ["created_at"], name: "index_users_on_created_at"
     t.index ["email"], name: "index_users_on_email", unique: true
     t.index ["username"], name: "index_users_on_username", unique: true

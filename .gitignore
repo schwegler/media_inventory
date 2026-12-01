@@ -46,3 +46,7 @@ doc/
 
 # Native app build artifacts
 native/ios/MediaInventory/.build/
+
+# Local Bluesky signing material
+/config/atproto_private_key.pem
+/config/atproto_jwk.json

@@ -7,14 +7,7 @@ class OmniAuthCallbacksController < ApplicationController
     return render plain: 'Setup complete', status: 404 if Rails.env.test?
 
     req = request.env['omniauth.strategy'].request
-    provider = request.env['omniauth.strategy'].name
-
-    case provider
-    when 'mastodon'
-      setup_mastodon(req)
-    when 'atproto'
-      setup_atproto(req)
-    end
+    setup_mastodon(req) if request.env['omniauth.strategy'].name == 'mastodon'
   end
 
   def mastodon
@@ -43,7 +36,7 @@ class OmniAuthCallbacksController < ApplicationController
 
     did = auth.uid || auth.info.did
     profile = BlueskyPublicProfile.fetch(did)
-    handle = profile['handle'].presence || auth.info.nickname.presence || auth.info.handle.presence
+    handle = bluesky_handle(profile, auth)
 
     user = current_user || User.find_by(bsky_did: did) || User.new
 
@@ -51,6 +44,7 @@ class OmniAuthCallbacksController < ApplicationController
     user.bsky_did = did
     user.bsky_handle = handle || previous_handle.presence || did
     user.bsky_access_token = auth.credentials.token
+    user.bsky_dpop_key = auth.credentials.dpop_key
     user.bsky_refresh_token = auth.credentials.refresh_token
 
     initialize_bluesky_profile(user, auth, profile) if user.new_record?
@@ -61,10 +55,18 @@ class OmniAuthCallbacksController < ApplicationController
   end
 
   def failure
+    if params[:strategy] == 'atproto'
+      return redirect_to login_path, alert: 'Bluesky sign-in could not finish. Check your handle and start a new sign-in.'
+    end
+
     redirect_to root_path, alert: "Authentication failed: #{params[:message]}"
   end
 
   private
+
+  def bluesky_handle(profile, auth)
+    profile['handle'].presence || auth.info.nickname.presence || auth.info.handle.presence
+  end
 
   def initialize_bluesky_profile(user, auth, profile)
     user.name = (profile['displayName'].presence || auth.info.name.presence || user.bsky_handle).first(50)
@@ -96,29 +98,6 @@ class OmniAuthCallbacksController < ApplicationController
     request.env['omniauth.strategy'].options.client_secret = app.client_secret
     request.env['omniauth.strategy'].options.client_options.site = "https://#{app.server}"
     request.env['omniauth.strategy'].options.scope = 'read write'
-    render plain: 'Setup complete', status: 404
-  end
-
-  def setup_atproto(req)
-    handle = req.params['bsky_handle'] || req.params['handle']
-
-    if handle.present?
-      request.env['omniauth.strategy'].options.handle = handle
-      request.env['rack.request.form_hash'] ||= {}
-      request.env['rack.request.form_hash']['handle'] = handle
-    end
-
-    # Call the gem's default setup block to resolve DID and PDS authorization server
-    # This must be called during both request and callback phases so it can restore session info
-    begin
-      OmniAuth::Strategies::Atproto.setup.call(request.env)
-    rescue StandardError => e
-      return render plain: "Bluesky setup failed: #{e.message}", status: 400
-    end
-
-    client_id = ENV.fetch('BSKY_CLIENT_ID', client_metadata_url(only_path: false))
-    request.env['omniauth.strategy'].options.client_id = client_id
-    request.env['omniauth.strategy'].options.scope = 'atproto transition:generic'
     render plain: 'Setup complete', status: 404
   end
 

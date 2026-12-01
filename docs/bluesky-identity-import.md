@@ -1,5 +1,20 @@
 # Bluesky identity import
 
+## Sign-in configuration
+
+Trove uses a pushed authorization request (PAR), PKCE, and a per-login DPoP
+key. The browser follows the authorization server's one-time request URI.
+Sign-in, registration, and account linking all use the same callback.
+
+Set `BSKY_PRIVATE_KEY` to the deployment's existing P-256 private PEM.
+Keep the matching `BSKY_JWK` configured to preserve the published key ID.
+The production client ID defaults to `https://trove.schweg.xyz/client-metadata.json`.
+Self-hosted deployments must set `BSKY_CLIENT_ID` to their canonical HTTPS metadata URL.
+Keep the same Rails secret key base on every worker. If you supply an explicit
+`ATPROTO_MASTER_KEY`, use the same base64-encoded 32-byte value on every worker.
+Run `bin/rails db:migrate` before serving the new version. Start a fresh sign-in
+after deployment, because a browser URL from the old flow cannot be resumed.
+
 ## Defect and repair
 
 `omniauth-atproto` 0.1.4's `info` block supplies `did` and `pds_host`; it does
