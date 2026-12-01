@@ -10,6 +10,8 @@ SimpleCov.start 'rails' do
 end
 
 ENV['RAILS_ENV'] ||= 'test'
+# Capybara starts Puma in this process. Keep OmniAuth's production-style failure redirects during specs.
+ENV['RACK_ENV'] ||= 'test'
 system('bin/rails dartsass:build') unless File.exist?(File.expand_path('../app/assets/builds/application.css', __dir__))
 require File.expand_path('../config/environment', __dir__)
 require 'rspec/rails'
