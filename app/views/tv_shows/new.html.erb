@@ -13,16 +13,7 @@
         <div>
           <%= form_with model: @tv_show, class: "standard-form", data: { turbo_frame: "_top" } do |f| %>
             <%= hidden_field_tag :discovery, '1' if @discovery_selection || params[:discovery] == '1' %>
-            <% if @tv_show.errors.any? %>
-              <div id="error_explanation">
-                <h2><%= pluralize(@tv_show.errors.count, "error") %> prohibited this TV show from being saved:</h2>
-                <ul>
-                <% @tv_show.errors.full_messages.each do |message| %>
-                  <li><%= message %></li>
-                <% end %>
-                </ul>
-              </div>
-            <% end %>
+            <%= render 'shared/error_messages', object: @tv_show %>
 
             <%= f.hidden_field :api_id, data: { thumbnail_fetcher_target: "apiId" } %>
             <%= f.hidden_field :external_url, data: { thumbnail_fetcher_target: "externalUrl" } %>

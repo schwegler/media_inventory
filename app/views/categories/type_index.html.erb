@@ -13,7 +13,7 @@
 
   <%= render 'categories/navigation' %>
 
-  <%= form_with url: category_type_path(category_type: @category_type), method: :get, class: 'catalog-toolbar' do |f| %>
+  <%= form_with url: category_type_path(category_type: @category_type), method: :get, class: 'filter-panel filter-row catalog-toolbar' do |f| %>
     <div class="catalog-search">
       <%= f.label :q, "Search #{@title.downcase}" %>
       <%= f.search_field :q, value: params[:q], placeholder: "Filter by #{@singular.downcase} name…" %>
@@ -22,7 +22,7 @@
       <%= f.label :sort, 'Sort by' %>
       <%= f.select :sort, [['Most titles', 'count'], ['Name A–Z', 'name']], selected: params[:sort] || 'count' %>
     </div>
-    <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-secondary' %>
+    <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-primary' %>
   <% end %>
 
   <div class="catalog-results-heading">

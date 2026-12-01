@@ -41,13 +41,13 @@
     <% end %>
   </nav>
 
-  <%= form_with url: category_item_path(category_type: @category_type, name: @name), method: :get, class: 'catalog-toolbar' do |f| %>
+  <%= form_with url: category_item_path(category_type: @category_type, name: @name), method: :get, class: 'filter-panel filter-row catalog-toolbar' do |f| %>
     <%= f.hidden_field :type, value: params[:type] if params[:type].present? %>
     <div>
       <%= f.label :sort, 'Sort by' %>
       <%= f.select :sort, [['Recent Activity', 'newest'], ['Release year (newest)', 'year'], ['Title A–Z', 'title']], selected: params[:sort] || 'newest' %>
     </div>
-    <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-secondary' %>
+    <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-primary' %>
   <% end %>
 
   <% if @items.empty? %>

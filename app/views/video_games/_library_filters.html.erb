@@ -1,6 +1,6 @@
-<%= form_with url: video_games_path, method: :get, class: 'standard-form game-library-filters', namespace: 'game_filter' do |f| %>
+<%= form_with url: video_games_path, method: :get, class: 'filter-panel filter-panel-advanced game-library-filters', namespace: 'game_filter' do |f| %>
   <%= f.hidden_field :library, value: @personal_library ? 'mine' : 'all' %>
-  <div class="game-filter-row">
+  <div class="filter-row">
     <div><%= f.label :q, @personal_library ? 'Search my games' : 'Search games' %><%= f.search_field :q, value: @filters['q'], placeholder: 'Search games…' %></div>
     <div><%= f.label :layout, 'Display' %><%= f.select :layout, [['Cover grid', 'grid'], ['Compact list', 'list'], ['Detailed table', 'table']], selected: @layout %></div>
     <div><%= f.label :sort, 'Sort by' %>
@@ -9,7 +9,7 @@
       <%= f.select :sort, sorts, selected: @filters['sort'] %></div>
   </div>
   <details <%= 'open' if (@filters.keys - %w[q sort layout play_status ownership_status favorite]).any? %>><summary>More filters<%= " · #{(@filters.keys - %w[q sort layout]).size} active" if (@filters.keys - %w[q sort layout]).any? %></summary>
-    <div class="game-filter-row">
+    <div class="filter-fields">
       <div><%= f.label :game_type, 'Content type' %><%= f.select :game_type, [['All', ''], ['Base games', 'game'], ['DLC', 'dlc'], ['Soundtracks', 'soundtrack'], ['Bundles', 'bundle'], ['Unknown', 'unknown']], selected: @filters['game_type'] %></div>
       <div><%= f.label :release_year, 'Release year' %><%= f.number_field :release_year, value: @filters['release_year'], min: 1900, max: 2200 %></div>
       <div><%= f.label :genre, 'Genre' %><%= f.text_field :genre, value: @filters['genre'], placeholder: 'Exact genre label' %></div>
@@ -27,5 +27,5 @@
       <% end %>
     </div>
   </details>
-  <%= f.submit 'Apply', class: 'btn btn-secondary' %>
+  <%= f.submit 'Apply', class: 'sleek-btn sleek-btn-primary' %>
 <% end %>

@@ -21,23 +21,20 @@
 .catalog-page, .media-detail { max-width: 1240px; margin-inline: auto; padding-block: .5rem 3rem; }
 .catalog-heading { display: flex; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.75rem; }
 .catalog-heading h1 { margin: 0; }
-.catalog-navigation, .media-section-nav { display: flex; gap: 1.75rem; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
-.catalog-navigation a, .media-section-nav a { flex-shrink: 0; display: flex; align-items: center; min-height: 50px; padding-block: .75rem; color: var(--text-secondary); text-decoration: none; font-size: .9375rem; font-weight: 600; border-bottom: 2px solid transparent; }
-.catalog-navigation a[aria-current], .catalog-navigation a:hover, .media-section-nav a[aria-current], .media-section-nav a:hover, .media-section-nav a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
-.catalog-toolbar { display: flex; flex-wrap: wrap; align-items: end; gap: 1rem; margin-block: 1.5rem; }
-.catalog-toolbar > div { min-width: 150px; }
-.catalog-toolbar .catalog-search { flex: 1; min-width: min(100%, 220px); }
-.catalog-toolbar label { display: block; font-size: .8125rem; font-weight: 600; margin-bottom: .45rem; color: var(--text-secondary); text-transform: none; letter-spacing: 0; }
-.catalog-toolbar :where(input[type='search'], select) { width: 100%; height: 46px; padding: .65rem .85rem; border: 1px solid var(--border); border-radius: 6px; background-color: var(--surface); color: var(--text); font: 400 .9375rem/1.4 'Instrument Sans', sans-serif; }
-.catalog-toolbar select { padding-right: 2.5rem; }
-.catalog-toolbar input[type='submit'] { margin: 0; height: 46px; background: var(--surface); color: var(--text); border-color: var(--border-strong); }
+.media-section-nav { display: flex; gap: 1.75rem; overflow-x: auto; border-bottom: 1px solid var(--border); scrollbar-width: thin; }
+.media-section-nav a { flex-shrink: 0; display: flex; align-items: center; min-height: 50px; padding-block: .75rem; color: var(--text-secondary); text-decoration: none; font-size: .9375rem; font-weight: 600; border-bottom: 2px solid transparent; }
+.media-section-nav a[aria-current], .media-section-nav a:hover, .media-section-nav a:focus-visible { color: var(--accent); border-bottom-color: var(--accent); }
 .catalog-results-heading { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; margin-block: 1.5rem 1rem; font-size: .875rem; }
 .catalog-results-heading p { margin: 0; color: var(--text-secondary); }
 // An open shelf: artwork first, one credit, and a quiet numeric rating footer.
-.catalog-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 2.5rem 1.75rem; }
+.catalog-page .catalog-grid { grid-template-columns: repeat(auto-fill, minmax(min(100%, 10.75rem), 1fr)); gap: 2rem 1.25rem; }
 .catalog-grid .card-2026 { overflow: visible; border: 0; border-radius: 0; background: transparent; box-shadow: none; }
 .catalog-grid .card-2026:hover, .catalog-grid .card-2026:focus-within { box-shadow: none; transform: none; }
 .catalog-grid .card-2026-cover { border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 2px 8px rgba(var(--rgb-inverse), .06); transition: box-shadow .18s ease, transform .18s ease; }
+// Show the entire cover, including typography at the edges of square and wide artwork.
+.catalog-grid .card-2026-cover img { object-fit: contain; }
+.catalog-grid .card-2026-heading { flex-direction: column; align-items: start; gap: .125rem; }
+.catalog-grid .card-2026-heading .card-2026-title a { display: block; overflow: visible; overflow-wrap: anywhere; }
 .catalog-grid .card-2026:hover .card-2026-cover { box-shadow: 0 8px 24px rgba(var(--rgb-inverse), .12); transform: translateY(-3px); }
 .catalog-grid .card-2026-content { padding: .9rem 0 0; gap: .35rem; }
 .card-2026-heading { display: flex; align-items: baseline; gap: .65rem; min-width: 0; }
@@ -159,11 +156,7 @@
   .catalog-heading { align-items: start; margin-bottom: 1rem; }
   .catalog-heading h1 { font-size: clamp(1.75rem, 6vw, 2.5rem); }
   .catalog-heading .sleek-btn { font-size: .8125rem; padding: .55rem .75rem; }
-  .catalog-navigation, .media-section-nav { gap: 1.25rem; }
-  .catalog-toolbar { gap: .75rem; }
-  .catalog-toolbar .catalog-search { flex-basis: 100%; }
-  .catalog-toolbar > div:not(.catalog-search) { flex: 1; min-width: 120px; }
-  .catalog-toolbar input[type='submit'] { flex: 1; }
+  .media-section-nav { gap: 1.25rem; }
   .catalog-page .catalog-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.5rem 1rem; }
   .media-overview { grid-template-columns: 105px minmax(0, 1fr); gap: 1.25rem; align-items: start; }
   .media-identity h1 { font-size: clamp(1.5rem, 5vw, 2rem); margin-bottom: .75rem; }
@@ -311,7 +304,6 @@
   .workspace-primary-nav a[aria-current] { color: var(--accent); border-bottom-color: var(--accent); }
   .media-workspace .app-header .combined-search { display: none; }
   .media-workspace .app-header .combined-search-toggle { display: inline-flex; }
-  .media-workspace .catalog-navigation { display: none; }
   .media-workspace .app-header .blog-nav-link { display: none; }
 }
 
@@ -359,7 +351,7 @@
 .media-workspace .mobile-nav-panel.active { top: calc(100% + 8px); left: auto; right: 0; width: min(420px, calc(100vw - 24px)); padding: 1rem; gap: 1rem; max-height: calc(100dvh - 104px); border: 1px solid var(--border); border-radius: 10px; }
 .media-workspace .mobile-nav-links { gap: .25rem; }
 .media-workspace .mobile-nav-links li a { padding: .65rem .5rem; min-height: 44px; font-size: .9375rem; border: 0; }
-.media-workspace :where(.workspace-primary-nav a, .catalog-navigation a, .mobile-nav-links a)[aria-current] { border-color: transparent; color: var(--accent); text-decoration: none; }
+.media-workspace :where(.workspace-primary-nav a, .mobile-nav-links a)[aria-current] { border-color: transparent; color: var(--accent); text-decoration: none; }
 .media-workspace .workspace-primary-nav a:hover { border-color: transparent; }
 @media (max-width: 1280px) {
   .media-workspace .app-header .brand-companion { display: none; }
@@ -394,9 +386,7 @@
   .media-workspace .mobile-nav-panel > .global-search-form { display: none; }
 }
 
-.media-workspace .workspace-primary-nav a[aria-current],
-.media-workspace .catalog-navigation a[aria-current],
-.media-workspace .catalog-navigation a:hover { border-bottom-color: transparent; color: var(--accent); text-decoration: none; }
+.media-workspace .workspace-primary-nav a[aria-current] { border-bottom-color: transparent; color: var(--accent); text-decoration: none; }
 
 }
 

@@ -51,7 +51,7 @@ class MediaSearchService
     @type = type
   end
 
-  def call(&progress)
+  def call(&)
     return [] if @query.blank?
 
     return [] unless SOURCES.key?(@type)
@@ -62,7 +62,7 @@ class MediaSearchService
       ['media-search-v11', @type, @query.downcase.strip,
        ApiConfiguration.order(:id).pluck(:source_name, :media_type, :is_active, :updated_at)], expires_in: 15.minutes
     ) do |_key, options|
-      results = search_sources(&progress)
+      results = search_sources(&)
       options.expires_in = self.class.cache_expiry(@query, @type)
       results = ComicSearchQuery.new(@query).rank(results).first(20) if @type == 'comic'
       # Games need bounded detail lookup to distinguish DLC and resolve real cover candidates.

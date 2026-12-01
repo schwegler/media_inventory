@@ -38,11 +38,11 @@ export default class extends Controller {
       this.placeholderTarget.style.display = "none"
     }
 
-    const hasErrors = this.element.querySelector("#error_explanation") !== null
+    const hasErrors = this.element.querySelector("[data-controller~='form-errors']") !== null
     if (hasErrors) {
       const currentTitle = this.titleInputTarget.value || "Details"
       const releaseYearVal = this.releaseYearTargets.length > 0 ? this.releaseYearTarget.value : null
-      this.showDetailsStage(currentTitle, releaseYearVal)
+      this.showDetailsStage(currentTitle, releaseYearVal, { focusBack: false })
       if (this.hasImportSelectionTarget && this.importSelectionTarget.value) {
         const option = { title: currentTitle, api_id: this.apiIdTarget.value }
         this.metadataControls().forEach(input => { option[input.name.match(/\[([^\]]+)\]$/)?.[1]] = input.value })
@@ -113,7 +113,7 @@ export default class extends Controller {
     return query
   }
 
-  showDetailsStage(title, releaseYear) {
+  showDetailsStage(title, releaseYear, { focusBack = true } = {}) {
     this.searchStageActive = false
     this.submitButtonTargets.forEach(button => { button.disabled = false })
     this.debouncedFetch.cancel()
@@ -133,7 +133,7 @@ export default class extends Controller {
     }
 
     // Ensure focus is moved to an interactive element in the new stage
-    if (this.hasBackBtnTarget) {
+    if (focusBack && this.hasBackBtnTarget) {
       const editingDetails = this.hasDetailsStageTarget && this.detailsStageTarget.contains(document.activeElement)
       if (!editingDetails) this.backBtnTarget.focus()
     }
