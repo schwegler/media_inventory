@@ -1,40 +1,20 @@
 # frozen_string_literal: true
 
 require_relative '../../lib/omniauth/strategies/mastodon'
-require 'omniauth-atproto/key_manager'
+require_relative '../../lib/omniauth/strategies/bluesky'
+require_relative '../../lib/bluesky/oauth_store'
+require_relative '../../lib/bluesky/http_client'
+require_relative '../../lib/bluesky/resolver'
 
-module OmniAuth
-  module Atproto
-    module KeyManagerPatch
-      def load_or_generate_keys
-        if ENV['BSKY_PRIVATE_KEY'].present? && ENV['BSKY_JWK'].present?
-          begin
-            private_key_pem = ENV['BSKY_PRIVATE_KEY'].gsub('\\n', "\n")
-            private_key = OpenSSL::PKey::EC.new(private_key_pem)
-            jwk = JSON.parse(ENV.fetch('BSKY_JWK', nil), symbolize_names: true)
-            return [private_key, jwk]
-          rescue StandardError => e
-            Rails.logger.error "Failed to load keys from ENV: #{e.message}"
-          end
-        end
-        super
-      end
-    end
-  end
+AuthProto.configure do |config|
+  config.http_client = Bluesky::HttpClient.new
+  config.storage = Bluesky::OauthStore.new
+  config.logger = Rails.logger
 end
-
-OmniAuth::Atproto::KeyManager.singleton_class.prepend(OmniAuth::Atproto::KeyManagerPatch)
+DIDKit.default_resolver = Bluesky::Resolver.new(timeout: 5)
 
 Rails.application.config.middleware.use OmniAuth::Builder do
-  # Bluesky / AT Proto OAuth
-  # The atproto strategy requires a client_id. According to AT Protocol OAuth specs,
-  # the client_id is a URL pointing to the client-metadata.json.
-  provider :atproto, ENV.fetch('BSKY_CLIENT_ID', nil),
-           setup: true,
-           scope: 'atproto transition:generic',
-           private_key: OmniAuth::Atproto::KeyManager.current_private_key,
-           client_jwk: OmniAuth::Atproto::KeyManager.current_jwk
-
+  provider OmniAuth::Strategies::Bluesky
   # Mastodon OAuth (Dynamic)
   provider :mastodon, setup: true
 end

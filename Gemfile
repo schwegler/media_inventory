@@ -57,11 +57,13 @@ gem 'bcrypt', '~> 3.1'
 
 gem 'kaminari', '~> 1.2'
 
+gem 'atproto_client', '~> 0.1.5'
+gem 'authproto', '0.3.0.beta6'
 gem 'omniauth', '~> 2.4'
-gem 'omniauth-atproto', '~> 0.1.4'
 gem 'omniauth-oauth2', '~> 1.10'
 gem 'omniauth-rails_csrf_protection', '~> 2.0'
 gem 'rubyzip', '~> 3.4'
+gem 'ssrf_filter', '~> 1.6'
 
 gem 'administrate', '~> 1.0'
 
