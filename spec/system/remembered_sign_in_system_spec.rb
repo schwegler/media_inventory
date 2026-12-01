@@ -19,6 +19,25 @@ RSpec.describe 'Remembered sign-in browser behavior', type: :system do
     window.close
   end
 
+  it 'starts with one clean window after a Capybara session reset' do
+    visit login_path
+    page.execute_script(<<~JS)
+      document.cookie = 'isolation_probe=yes; path=/';
+      localStorage.setItem('isolation_probe', 'yes');
+      sessionStorage.setItem('isolation_probe', 'yes');
+    JS
+    open_new_window
+    expect(page.windows.size).to eq(2)
+    expect(page.driver.browser.manage.cookie_named('isolation_probe')[:value]).to eq('yes')
+
+    page.reset!
+    visit login_path
+    expect(page.windows.size).to eq(1)
+    expect(page.driver.browser.manage.all_cookies.map { |cookie| cookie[:name] }).not_to include('isolation_probe')
+    storage = page.evaluate_script("[localStorage.getItem('isolation_probe'), sessionStorage.getItem('isolation_probe')]")
+    expect(storage).to eq([nil, nil])
+  end
+
   it 'restores after browser-session cookie loss and preserves accessible mobile controls under reduced motion' do
     user = User.create!(name: 'Restart Member', email: 'restart@example.test', password: 'password123')
     page.driver.browser.execute_cdp('Emulation.setEmulatedMedia',
@@ -50,14 +69,7 @@ RSpec.describe 'Remembered sign-in browser behavior', type: :system do
   end
   it 'persists opt-in through an actual Chrome exit and relaunch with the same browser profile' do
     Dir.mktmpdir('remembered-browser-') do |profile|
-      Capybara.register_driver :remembered_profile do |app|
-        options = Selenium::WebDriver::Chrome::Options.new
-        options.binary = ENV['SE_CHROME_PATH'] if ENV['SE_CHROME_PATH'].present?
-        %w[--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage].each { |arg| options.add_argument(arg) }
-        options.add_argument("--user-data-dir=#{profile}")
-        service = Selenium::WebDriver::Chrome::Service.new(path: ENV['SE_CHROMEDRIVER']) if ENV['SE_CHROMEDRIVER'].present?
-        Capybara::Selenium::Driver.new(app, browser: :chrome, options: options, service: service)
-      end
+      Capybara.register_driver(:remembered_profile) { |app| SystemTestChrome.build(app, profile: profile) }
       driven_by :remembered_profile
       user = User.create!(name: 'Browser Restart', email: 'browser-restart@example.test', password: 'password123')
       visit login_path

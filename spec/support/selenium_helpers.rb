@@ -2,20 +2,28 @@
 
 require 'selenium-webdriver'
 
-# Register a headless Chrome driver for Selenium-based system tests.
-# Falls back to standard :selenium_chrome_headless if custom registration fails.
-Capybara.register_driver :selenium_chrome_headless_custom do |app|
-  options = Selenium::WebDriver::Chrome::Options.new
-  options.binary = ENV['SE_CHROME_PATH'] if ENV['SE_CHROME_PATH'].present?
-  options.add_argument('--headless=new')
-  options.add_argument('--no-sandbox')
-  options.add_argument('--disable-gpu')
-  options.add_argument('--disable-dev-shm-usage')
-  options.add_argument('--window-size=1400,900')
+module SystemTestChrome
+  def self.build(app, profile: nil)
+    options = Selenium::WebDriver::Chrome::Options.new
+    options.binary = ENV['SE_CHROME_PATH'] if ENV['SE_CHROME_PATH'].present?
+    %w[--headless=new --no-sandbox --disable-gpu --disable-dev-shm-usage --window-size=1400,900].each do |argument|
+      options.add_argument(argument)
+    end
+    options.add_argument("--user-data-dir=#{profile}") if profile
+    service = Selenium::WebDriver::Chrome::Service.new(path: ENV['SE_CHROMEDRIVER']) if ENV['SE_CHROMEDRIVER'].present?
+    driver = Capybara::Selenium::Driver.new(app, browser: :chrome, options: options, service: service)
 
-  service = Selenium::WebDriver::Chrome::Service.new(path: ENV['SE_CHROMEDRIVER']) if ENV['SE_CHROMEDRIVER'].present?
-  Capybara::Selenium::Driver.new(app, browser: :chrome, options: options, service: service)
+    # Chrome 158 rejects the wildcard origin in Capybara 3.40's storage reset.
+    # Quit the browser and release its HTTP client, which targets the old driver port.
+    def driver.reset!
+      quit
+      options.delete(:http_client)
+    end
+    driver
+  end
 end
+
+Capybara.register_driver(:selenium_chrome_headless_custom) { |app| SystemTestChrome.build(app) }
 
 Capybara.server_host = '127.0.0.1'
 Capybara.enable_aria_label = true
