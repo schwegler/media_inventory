@@ -1,7 +1,7 @@
   <% unless hotwire_native_app? %>
   <div class="header-shell" data-controller="floating-header">
   <header class="app-header" data-controller="mobile-menu header-search" data-floating-header-target="header">
-    <nav class="app-nav">
+    <div class="app-nav">
       <div class="nav-brand">
         <%= link_to root_path, class: 'brand-link' do %>
           <%= image_tag 'brand/trove_rounded_app_icon.png', class: 'brand-logo', width: 36, height: 36, alt: '' %>
@@ -37,15 +37,14 @@
         <a class="blog-nav-link" href="https://tacobout.online/">Blog</a>
         <% if logged_in? %>
           <div class="nav-notifications">
-            <%= link_to notifications_path, class: "notification-bell", aria: { label: "Notifications" } do %>
+            <% unread_count = current_user.notifications.unread.size %>
+            <%= link_to notifications_path, class: "notification-bell", aria: { label: unread_count.positive? ? "Notifications (#{unread_count} unread)" : "Notifications" } do %>
               <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
                 <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
               </svg>
-              <%# Use .size instead of .count to utilize loaded collection if present and prevent redundant database queries %>
-              <% unread_count = current_user.notifications.unread.size %>
               <% if unread_count > 0 %>
-                <span style="position: absolute; top: -5px; right: -5px; background: #ef4444; color: white; font-size: 10px; font-weight: bold; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center; border-radius: 50%;"><%= unread_count > 9 ? '9+' : unread_count %></span>
+                <span class="notification-count" aria-hidden="true"><%= unread_count > 9 ? '9+' : unread_count %></span>
               <% end %>
             <% end %>
           </div>
@@ -72,7 +71,7 @@
           </div>
 
           <div class="nav-dropdown" data-controller="dropdown">
-            <button class="sleek-btn sleek-btn-success btn-log" type="button" data-action="click->dropdown#toggle" data-dropdown-target="button" aria-haspopup="true" aria-expanded="false" aria-label="Toggle log menu">
+            <button class="sleek-btn sleek-btn-success btn-log" type="button" data-action="click->dropdown#toggle" data-dropdown-target="button" aria-haspopup="true" aria-expanded="false" aria-label="Add to library">
               <span>+ Add to library</span>
               <svg class="dropdown-chevron" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true" focusable="false">
                 <path fill-rule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clip-rule="evenodd" />
@@ -92,6 +91,7 @@
         <% end %>
       </div>
 
+      <noscript><a href="#mobile-navigation" class="menu-fallback-link">Menu</a></noscript>
       <button class="mobile-menu-btn" type="button" data-action="click->mobile-menu#toggle" aria-label="Toggle navigation" aria-controls="mobile-navigation" aria-expanded="false" data-mobile-menu-target="button">
         <svg class="menu-icon" data-mobile-menu-target="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <line x1="3" y1="12" x2="21" y2="12"></line>
@@ -103,7 +103,7 @@
           <line x1="6" y1="6" x2="18" y2="18"></line>
         </svg>
       </button>
-    </nav>
+    </div>
     <nav class="library-nav desktop-nav" aria-label="Library">
       <ul class="nav-links">
         <li><%= link_to "Movies", movies_path, aria: { current: !@personal_library && controller_name == "movies" ? "page" : nil } %></li>
@@ -129,7 +129,8 @@
           </form>
     </nav>
 
-    <div id="mobile-navigation" class="mobile-nav-panel" role="navigation" aria-label="Main navigation" data-mobile-menu-target="menu" data-action="click->mobile-menu#navigate">
+    <div id="mobile-navigation" tabindex="-1" class="mobile-nav-panel" role="navigation" aria-label="Main navigation" data-mobile-menu-target="menu" data-action="click->mobile-menu#navigate">
+      <noscript><a href="#main-content" class="menu-fallback-link">Close menu</a></noscript>
       <div class="mobile-nav-search">
         <form action="<%= search_path %>" method="get" class="global-search-form" data-turbo-action="advance">
           <input type="text" name="q" class="global-search-input" placeholder="Search Trove..." aria-label="Search" value="<%= params[:q] %>" autocomplete="off">
@@ -171,9 +172,8 @@
                 <% end %>
                 <%= link_to notifications_path, class: "mobile-link" do %>
                   Notifications
-                  <% unread_count = current_user.notifications.unread.size %>
                   <% if unread_count > 0 %>
-                    <span style="background: #ef4444; color: white; font-size: 10px; font-weight: bold; padding: 2px 6px; border-radius: 10px; margin-left: 4px;"><%= unread_count %></span>
+                    <span class="notification-count"><%= unread_count %> unread</span>
                   <% end %>
                 <% end %>
                 <%= button_to "Sign Out", logout_path, method: :delete, class: "mobile-link mobile-logout-btn", form_class: "dropdown-logout-form" %>

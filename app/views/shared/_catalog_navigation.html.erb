@@ -1,0 +1,10 @@
+<nav class="catalog-navigation" aria-label="Media catalogs">
+  <% MediaLayoutHelper::CATALOGS.each do |name, (label, _singular, icon)| %>
+    <%= link_to polymorphic_path(name.constantize), aria: { current: name == klass.name ? 'page' : nil } do %>
+      <%= ui_icon(icon) %><span><%= label %></span>
+    <% end %>
+  <% end %>
+  <%= link_to categories_path do %>
+    <%= ui_icon('folder') %><span>Categories</span>
+  <% end %>
+</nav>

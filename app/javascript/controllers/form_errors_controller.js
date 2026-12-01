@@ -1,15 +1,15 @@
 import { Controller } from "@hotwired/stimulus"
 
+// A replacement Turbo Frame connects its own summary, just like a full page.
 export default class extends Controller {
   connect() {
-    const summary = this.element.querySelector("#error_explanation")
-    if (!summary) return
-    summary.setAttribute("role", "alert")
-    summary.tabIndex = -1
-    this.element.querySelectorAll(".field_with_errors input, .field_with_errors select, .field_with_errors textarea").forEach(input => {
+    const form = this.element.closest("form")
+    form?.querySelectorAll(".field_with_errors :is(input, select, textarea)").forEach(input => {
       input.setAttribute("aria-invalid", "true")
-      input.setAttribute("aria-describedby", [input.getAttribute("aria-describedby"), summary.id].filter(Boolean).join(" "))
+      const descriptions = new Set((input.getAttribute("aria-describedby") || "").split(/\s+/).filter(Boolean))
+      descriptions.add(this.element.id)
+      input.setAttribute("aria-describedby", [...descriptions].join(" "))
     })
-    summary.focus()
+    this.element.focus()
   }
 }

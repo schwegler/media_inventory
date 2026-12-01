@@ -69,13 +69,13 @@ RSpec.describe 'Presentation and keyboard access', type: :system do
     settled = 'html:not([aria-busy="true"]):not([data-turbo-preview]):not(:active-view-transition)'
     expect(page).to have_css("#{settled} .catalog-page", visible: :all)
     expect(page).to have_css('[data-controller="dropdown"][data-connected="true"]')
-    click_button 'Toggle log menu'
+    click_button 'Add to library'
     expect(page.evaluate_script('document.activeElement.textContent')).to include('Log Movie')
     page.driver.browser.action.send_keys(:arrow_down).perform
     expect(page.evaluate_script('document.activeElement.textContent')).to include('Log Album')
     page.driver.browser.action.send_keys(:escape).perform
-    expect(page.evaluate_script('document.activeElement.getAttribute("aria-label")')).to eq('Toggle log menu')
-    click_button 'Toggle log menu'
+    expect(page.evaluate_script('document.activeElement.getAttribute("aria-label")')).to eq('Add to library')
+    click_button 'Add to library'
     click_link 'Log Movie'
     expect(page).to have_css('[role="dialog"][aria-modal="true"]')
     expect(page).to have_css('[data-controller="modal"][data-connected="true"]')
@@ -145,5 +145,19 @@ RSpec.describe 'Presentation and keyboard access', type: :system do
     expect(cover_after).to eq(cover_before)
     expect(stats_after).to eq(stats_before)
     expect(share_after).to eq(share_before)
+  end
+
+  it 'focuses the form error summary and associates it with the rejected field' do
+    visit signup_path
+    within('form.standard-form') do
+      fill_in 'Name', with: 'New reader'
+      fill_in 'Email', with: 'new-reader@example.test'
+      fill_in 'Password', with: 'password123', exact: true
+      fill_in 'Confirmation', with: 'different-password'
+      click_button 'Sign up'
+    end
+    summary = find('.form-errors:focus[role="alert"]')
+    expect(summary).to have_text(/confirmation/i)
+    expect(page).to have_css("form input[aria-invalid='true'][aria-describedby~='#{summary[:id]}']")
   end
 end

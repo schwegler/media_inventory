@@ -5,10 +5,10 @@
   <% if @query.present? %><p><a href="#external-title" class="sleek-btn sleek-btn-secondary">Available to import ↓</a></p><% end %>
   
   <div class="search-filters">
-    <form action="<%= search_path %>" method="get" class="search-results-form" data-turbo-action="advance">
+    <form action="<%= search_path %>" method="get" class="search-results-form" role="search" aria-label="Catalog search" data-turbo-action="advance">
       <div class="search-input-wrapper">
-        <input type="text" name="q" aria-label="Search media" value="<%= @query %>" class="search-input" placeholder="Search Trove..." autocomplete="off">
-        <button type="submit" class="search-submit" aria-label="Submit search">
+        <input type="search" name="q" enterkeyhint="search" aria-label="Search media" value="<%= @query %>" class="search-input" placeholder="Search Trove..." autocomplete="off">
+        <button type="submit" name="type" value="<%= @filter_type %>" class="search-submit" aria-label="Submit search">
           <svg viewBox="0 0 24 24" width="20" height="20" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="11" cy="11" r="8"></circle>
             <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
@@ -16,7 +16,7 @@
         </button>
       </div>
       
-      <div class="filter-tabs">
+      <div class="filter-tabs" role="group" aria-label="Media type">
         <% { '' => 'All', 'movies' => 'Movies', 'albums' => 'Albums', 'comics' => 'Comics', 'tv_shows' => 'TV Shows', 'video_games' => 'Games', 'books' => 'Books' }.each do |key, label| %>
           <% selected = @filter_type.to_s == key %>
           <button type="submit" name="type" value="<%= key %>" class="filter-tab <%= 'active' if selected %>" aria-pressed="<%= selected %>"><%= label %></button>
