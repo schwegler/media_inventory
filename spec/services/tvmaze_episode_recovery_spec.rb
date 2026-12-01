@@ -18,8 +18,8 @@ RSpec.describe TvmazeEpisodeRecovery do
     stub_request(:get, 'https://api.tvmaze.com/seasons/194376/episodes').to_return(body: rows.to_json)
   end
 
-  def recovery(**options)
-    described_class.new(show, expected_api_id: '793', season: 2026, **options)
+  def recovery(**)
+    described_class.new(show, expected_api_id: '793', season: 2026, **)
   end
 
   it 'previews by default without records, jobs or cover work, then requires the reviewed digest' do
