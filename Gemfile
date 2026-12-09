@@ -21,7 +21,7 @@ gem 'dartsass-rails'
 gem 'propshaft'
 
 # Active Storage image variant processing
-gem 'image_processing', '~> 2.2'
+gem 'image_processing', '~> 2.3'
 
 # Building Psych requires libyaml headers (libyaml-dev in the production image).
 gem 'psych', '~> 5.5'
