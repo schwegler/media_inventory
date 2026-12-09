@@ -67,7 +67,7 @@ gem 'ssrf_filter', '~> 1.6'
 
 gem 'administrate', '~> 1.0'
 
-gem 'webmock', '~> 4.0', group: :test
+gem 'webmock', '~> 4.4', group: :test
 
 gem 'dockerfile-rails', '>= 1.7', group: :development
 
